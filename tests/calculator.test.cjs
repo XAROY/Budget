@@ -12,6 +12,7 @@ const defaults = {
   discountRate: 4,
   fixedInterestAmount: 5500,
   principalReduction: 2000,
+  paymentFrequency: "monthly",
 };
 
 test("calcule le coût total, les versements et la valeur actualisée", () => {
@@ -22,11 +23,31 @@ test("calcule le coût total, les versements et la valeur actualisée", () => {
   assert.equal(result.outTheDoor, 37950);
   assert.equal(fixedRate.principal, 32950);
   assert.equal(fixedRate.schedule.length, 61);
-  assert.ok(fixedRate.monthlyPayment > 0);
+  assert.equal(fixedRate.paymentCount, 60);
+  assert.ok(fixedRate.paymentAmount > 0);
   assert.ok(fixedRate.presentValue < fixedRate.totalPayments);
   assert.equal(fixedInterest.principal, 30950);
   assert.equal(fixedInterest.interest, 5500);
   assert.ok(Math.abs(fixedInterest.totalPayments - 41450) < 1e-8);
+});
+
+test("calcule 26 versements par année pour une fréquence aux deux semaines", () => {
+  const monthly = calculateScenario(defaults).options.find(
+    (option) => option.id === "fixed-rate",
+  );
+  const biweekly = calculateScenario({
+    ...defaults,
+    paymentFrequency: "biweekly",
+  }).options.find((option) => option.id === "fixed-rate");
+
+  assert.equal(biweekly.paymentsPerYear, 26);
+  assert.equal(biweekly.paymentCount, 130);
+  assert.equal(biweekly.schedule.length, 131);
+  assert.ok(biweekly.paymentAmount < monthly.paymentAmount);
+  assert.ok(Math.abs(
+    biweekly.schedule.reduce((sum, payment) => sum + payment.presentValue, 0) -
+      biweekly.presentValue,
+  ) < 1e-8);
 });
 
 test("rend le paiement comptant non admissible si les liquidités sont insuffisantes", () => {
@@ -46,13 +67,23 @@ test("traite un prêt sans intérêt et un taux d’actualisation nul", () => {
   });
   const fixedRate = result.options.find((option) => option.id === "fixed-rate");
 
-  assert.equal(fixedRate.monthlyPayment, 32950 / 60);
+  assert.equal(fixedRate.paymentAmount, 32950 / 60);
   assert.ok(Math.abs(fixedRate.presentValue - fixedRate.totalPayments) < 1e-8);
 });
 
 test("inclut le paiement immédiat et actualise les versements à la fin du mois", () => {
   assert.equal(computePresentValue(100, 0, 1, 4), 100);
   assert.ok(Math.abs(computePresentValue(0, 100, 1, 12) - 99.06004) < 0.001);
+  assert.ok(Math.abs(
+    computePresentValue(0, 100, 1, 12, 26) - 100 / Math.pow(1.12, 1 / 26),
+  ) < 1e-8);
+});
+
+test("rejette un intervalle de paiement non reconnu", () => {
+  assert.throws(
+    () => calculateScenario({ ...defaults, paymentFrequency: "weekly" }),
+    /intervalle de paiement/i,
+  );
 });
 
 test("rejette une mise de fonds supérieure au coût et plafonne la réduction au solde", () => {

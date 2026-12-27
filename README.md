@@ -24,14 +24,15 @@ L’adresse du site sera `https://xaroy.github.io/Budget/`.
 
 - Le prix, les taxes et les frais sont inclus dans le coût du véhicule.
 - La mise de fonds est payée immédiatement et réduit le capital emprunté.
-- Le prêt à taux fixe utilise un taux nominal annuel divisé par 12 et des
-  versements mensuels égaux en fin de mois.
+- Le prêt à taux fixe utilise un taux nominal annuel divisé par 12 pour les
+  versements mensuels ou par 26 pour les versements aux deux semaines.
 - Pour l’autre prêt, l’intérêt total saisi en dollars est réparti également
-  entre les versements mensuels. La réduction saisie diminue le capital à
-  emprunter, jusqu’au solde restant; elle ne représente pas une mise de fonds
-  supplémentaire.
+  entre les versements de l’intervalle choisi. La réduction saisie diminue le
+  capital à emprunter, jusqu’au solde restant; elle ne représente pas une mise
+  de fonds supplémentaire.
 - La valeur actualisée utilise le taux annuel personnel saisi, converti en taux
-  mensuel effectif. Les versements sont actualisés à partir du premier mois.
+  effectif selon l’intervalle choisi. Les versements sont actualisés à partir
+  du premier versement.
 - L’option comptant n’est considérée comme abordable que si les liquidités
   disponibles couvrent le coût total immédiat.
 

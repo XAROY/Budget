@@ -9,6 +9,21 @@
 })(globalThis, function () {
   "use strict";
 
+  const paymentIntervals = {
+    monthly: {
+      paymentsPerYear: 12,
+      label: "par mois",
+      paymentLabel: "Versement mensuel",
+      periodLabel: "Mois",
+    },
+    biweekly: {
+      paymentsPerYear: 26,
+      label: "aux deux semaines",
+      paymentLabel: "Versement aux deux semaines",
+      periodLabel: "Période de deux semaines",
+    },
+  };
+
   function validateInput(input) {
     const requiredNumbers = [
       "vehiclePrice",
@@ -28,8 +43,11 @@
       }
     }
 
+    if (!Object.hasOwn(paymentIntervals, input.paymentFrequency)) {
+      throw new RangeError("Choisissez un intervalle de paiement valide.");
+    }
     if (input.vehiclePrice <= 0) {
-      throw new RangeError("Le prix du véhicule doit être supérieur à zéro.");
+      throw new RangeError("Le montant de l’achat doit être supérieur à zéro.");
     }
     if (input.taxRate < 0 || input.taxRate > 100) {
       throw new RangeError("Le taux de taxes doit être entre 0 % et 100 %.");
@@ -38,7 +56,7 @@
       throw new RangeError("Les frais et la mise de fonds ne peuvent pas être négatifs.");
     }
     if (input.fixedApr < 0) {
-      throw new RangeError("Le taux du prêt ne peut pas être négatif.");
+      throw new RangeError("Le taux d’intérêt ne peut pas être négatif.");
     }
     if (!Number.isInteger(input.termYears) || input.termYears < 1 || input.termYears > 40) {
       throw new RangeError("La durée doit être un nombre entier d’années entre 1 et 40.");
@@ -49,34 +67,54 @@
     if (input.fixedInterestAmount < 0 || input.principalReduction < 0) {
       throw new RangeError("Les intérêts et la réduction du capital ne peuvent pas être négatifs.");
     }
+
+    return paymentIntervals[input.paymentFrequency];
   }
 
-  function computePresentValue(upfrontPayment, monthlyPayment, months, annualDiscountRate) {
-    const monthlyDiscountRate = Math.pow(1 + annualDiscountRate / 100, 1 / 12) - 1;
+  function computePresentValue(
+    upfrontPayment,
+    paymentAmount,
+    paymentCount,
+    annualDiscountRate,
+    paymentsPerYear = 12,
+  ) {
+    const periodDiscountRate = Math.pow(
+      1 + annualDiscountRate / 100,
+      1 / paymentsPerYear,
+    ) - 1;
     let presentValue = upfrontPayment;
 
-    for (let month = 1; month <= months; month += 1) {
-      presentValue += monthlyPayment / Math.pow(1 + monthlyDiscountRate, month);
+    for (let period = 1; period <= paymentCount; period += 1) {
+      presentValue += paymentAmount / Math.pow(1 + periodDiscountRate, period);
     }
 
     return presentValue;
   }
 
-  function createSchedule(upfrontPayment, monthlyPayment, months, annualDiscountRate) {
-    const monthlyDiscountRate = Math.pow(1 + annualDiscountRate / 100, 1 / 12) - 1;
+  function createSchedule(
+    upfrontPayment,
+    paymentAmount,
+    paymentCount,
+    annualDiscountRate,
+    paymentsPerYear,
+  ) {
+    const periodDiscountRate = Math.pow(
+      1 + annualDiscountRate / 100,
+      1 / paymentsPerYear,
+    ) - 1;
     const schedule = [
       {
-        month: 0,
+        period: 0,
         payment: upfrontPayment,
         presentValue: upfrontPayment,
       },
     ];
 
-    for (let month = 1; month <= months; month += 1) {
+    for (let period = 1; period <= paymentCount; period += 1) {
       schedule.push({
-        month,
-        payment: monthlyPayment,
-        presentValue: monthlyPayment / Math.pow(1 + monthlyDiscountRate, month),
+        period,
+        payment: paymentAmount,
+        presentValue: paymentAmount / Math.pow(1 + periodDiscountRate, period),
       });
     }
 
@@ -90,13 +128,16 @@
     upfrontPayment,
     principal,
     principalReductionApplied = 0,
-    monthlyPayment,
-    months,
+    paymentAmount,
+    paymentCount,
+    paymentsPerYear,
+    paymentIntervalLabel,
+    paymentLabel,
     interest,
     annualDiscountRate,
     eligible = true,
   }) {
-    const totalPayments = upfrontPayment + monthlyPayment * months;
+    const totalPayments = upfrontPayment + paymentAmount * paymentCount;
 
     return {
       id,
@@ -105,89 +146,98 @@
       upfrontPayment,
       principal,
       principalReductionApplied,
-      monthlyPayment,
-      months,
+      paymentAmount,
+      paymentCount,
+      paymentsPerYear,
+      paymentIntervalLabel,
+      paymentLabel,
       interest,
       totalPayments,
       presentValue: computePresentValue(
         upfrontPayment,
-        monthlyPayment,
-        months,
+        paymentAmount,
+        paymentCount,
         annualDiscountRate,
+        paymentsPerYear,
       ),
       schedule: createSchedule(
         upfrontPayment,
-        monthlyPayment,
-        months,
+        paymentAmount,
+        paymentCount,
         annualDiscountRate,
+        paymentsPerYear,
       ),
       eligible,
     };
   }
 
   function calculateScenario(input) {
-    validateInput(input);
-
+    const interval = validateInput(input);
     const outTheDoor = input.vehiclePrice * (1 + input.taxRate / 100) + input.fees;
     const principalAfterDownPayment = outTheDoor - input.cashDown;
     if (principalAfterDownPayment < 0) {
-      throw new RangeError("La mise de fonds ne peut pas dépasser le coût total du véhicule.");
+      throw new RangeError("La mise de fonds ne peut pas dépasser le coût total de l’achat.");
     }
 
-    const months = input.termYears * 12;
-    const monthlyApr = input.fixedApr / 100 / 12;
+    const paymentCount = input.termYears * interval.paymentsPerYear;
+    const periodicApr = input.fixedApr / 100 / interval.paymentsPerYear;
     const fixedRatePayment =
       principalAfterDownPayment === 0
         ? 0
-        : monthlyApr === 0
-          ? principalAfterDownPayment / months
-          : (principalAfterDownPayment * monthlyApr) /
-            (1 - Math.pow(1 + monthlyApr, -months));
+        : periodicApr === 0
+          ? principalAfterDownPayment / paymentCount
+          : (principalAfterDownPayment * periodicApr) /
+            (1 - Math.pow(1 + periodicApr, -paymentCount));
     const fixedRateTotalInterest =
-      fixedRatePayment * months - principalAfterDownPayment;
+      fixedRatePayment * paymentCount - principalAfterDownPayment;
     const principalReductionApplied = Math.min(
       input.principalReduction,
       principalAfterDownPayment,
     );
     const reducedPrincipal = principalAfterDownPayment - principalReductionApplied;
     const fixedInterest = reducedPrincipal === 0 ? 0 : input.fixedInterestAmount;
-    const fixedInterestPayment = (reducedPrincipal + fixedInterest) / months;
+    const fixedInterestPayment = (reducedPrincipal + fixedInterest) / paymentCount;
+    const sharedInterval = {
+      paymentCount,
+      paymentsPerYear: interval.paymentsPerYear,
+      paymentIntervalLabel: interval.label,
+      paymentLabel: interval.paymentLabel,
+      annualDiscountRate: input.discountRate,
+    };
 
     const options = [
       createOption({
+        ...sharedInterval,
         id: "cash",
         name: "Achat comptant",
         description: "Le coût total est payé aujourd’hui, sans intérêts.",
         upfrontPayment: outTheDoor,
         principal: 0,
-        monthlyPayment: 0,
-        months: 0,
+        paymentAmount: 0,
+        paymentCount: 0,
         interest: 0,
-        annualDiscountRate: input.discountRate,
         eligible: input.cashDown >= outTheDoor,
       }),
       createOption({
+        ...sharedInterval,
         id: "fixed-rate",
         name: "Prêt à taux fixe",
-        description: "Versements mensuels amortis au taux annuel indiqué.",
+        description: `Taux annuel appliqué au solde, avec des versements ${interval.label}.`,
         upfrontPayment: input.cashDown,
         principal: principalAfterDownPayment,
-        monthlyPayment: fixedRatePayment,
-        months,
+        paymentAmount: fixedRatePayment,
         interest: Math.max(0, fixedRateTotalInterest),
-        annualDiscountRate: input.discountRate,
       }),
       createOption({
+        ...sharedInterval,
         id: "fixed-interest",
         name: "Intérêts fixes et capital réduit",
-        description: "Intérêts totaux répartis sur les versements; réduction appliquée au capital.",
+        description: `Intérêts totaux répartis sur les versements ${interval.label}.`,
         upfrontPayment: input.cashDown,
         principal: reducedPrincipal,
         principalReductionApplied,
-        monthlyPayment: fixedInterestPayment,
-        months,
+        paymentAmount: fixedInterestPayment,
         interest: fixedInterest,
-        annualDiscountRate: input.discountRate,
       }),
     ];
     const eligibleOptions = options.filter((option) => option.eligible);
@@ -201,7 +251,12 @@
     return {
       outTheDoor,
       cashDown: input.cashDown,
-      months,
+      termYears: input.termYears,
+      paymentFrequency: input.paymentFrequency,
+      paymentsPerYear: interval.paymentsPerYear,
+      paymentCount,
+      paymentIntervalLabel: interval.label,
+      paymentLabel: interval.paymentLabel,
       lowestPresentValue,
       recommendedOptions: winners,
       options,

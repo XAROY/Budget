@@ -1,6 +1,9 @@
 project:
   type: website
   output-dir: _site
+  resources:
+    - calculator.js
+    - app.js
 
 website:
   title: "Comparateur auto"

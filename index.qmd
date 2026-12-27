@@ -1,151 +1,153 @@
 ::: {.app-shell}
-  <header class="hero">
-    <p class="eyebrow">DÉCISION D’ACHAT · SIMULATEUR</p>
-    <h1>Comment financer votre prochaine voiture&nbsp;?</h1>
-    <p class="hero-copy">Comparez le coût réel de trois options, selon votre mise de fonds et la valeur de l’argent dans le temps.</p>
-  </header>
 
-  <main>
-    <section class="panel inputs-panel" aria-labelledby="inputs-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">VOS PARAMÈTRES</p>
-          <h2 id="inputs-title">Décrivez votre achat</h2>
-        :::
-        <span class="currency-tag">Tous les montants en CAD</span>
-      </div>
+<header class="hero">
+<p class="eyebrow">DÉCISION D’ACHAT · SIMULATEUR</p>
+<h1>Comment financer votre prochaine voiture&nbsp;?</h1>
+<p class="hero-copy">Comparez le coût réel de trois options, selon votre mise de fonds et la valeur de l’argent dans le temps.</p>
+</header>
 
-      <form id="calculator-form">
-        <div class="input-grid">
-          <label class="field">
-            <span>Prix du véhicule</span>
-            <span class="input-suffix">
-              <input id="vehicle-price" name="vehiclePrice" type="number" min="1" step="100" value="35000" required>
-              <span aria-hidden="true">$</span>
-            </span>
-          </label>
-          <label class="field">
-            <span>Taxes de vente</span>
-            <span class="input-suffix">
-              <input id="tax-rate" name="taxRate" type="number" min="0" max="100" step="0.01" value="5" required>
-              <span aria-hidden="true">%</span>
-            </span>
-          </label>
-          <label class="field">
-            <span>Frais et autres coûts</span>
-            <span class="input-suffix">
-              <input id="fees" name="fees" type="number" min="0" step="50" value="1200" required>
-              <span aria-hidden="true">$</span>
-            </span>
-          </label>
-          <label class="field">
-            <span>Mise de fonds disponible</span>
-            <span class="input-suffix">
-              <input id="cash-down" name="cashDown" type="number" min="0" step="1" value="5000" required aria-describedby="cash-down-help">
-              <span aria-hidden="true">$</span>
-            </span>
-          </label>
-        </div>
-        <input id="cash-down-range" class="cash-range" type="range" min="0" max="37950" step="1" value="5000" aria-label="Ajuster la mise de fonds disponible">
-        <div class="range-labels" aria-hidden="true"><span>0 $</span><span id="range-maximum">37 950 $</span></div>
-        <p id="cash-down-help" class="field-hint">Pour l’option comptant, il faut disposer du coût total, taxes et frais inclus.</p>
-
-        <div class="divider"></div>
-        <div class="input-grid">
-          <label class="field">
-            <span>Taux annuel fixe du prêt</span>
-            <span class="input-suffix">
-              <input id="fixed-apr" name="fixedApr" type="number" min="0" step="0.01" value="7.49" required>
-              <span aria-hidden="true">%</span>
-            </span>
-          </label>
-          <label class="field">
-            <span>Durée du prêt</span>
-            <span class="input-suffix">
-              <input id="term-years" name="termYears" type="number" min="1" max="40" step="1" value="5" required>
-              <span aria-hidden="true">ans</span>
-            </span>
-          </label>
-          <label class="field">
-            <span>Intérêts totaux fixes (option 3)</span>
-            <span class="input-suffix">
-              <input id="fixed-interest" name="fixedInterestAmount" type="number" min="0" step="100" value="5500" required>
-              <span aria-hidden="true">$</span>
-            </span>
-          </label>
-          <label class="field">
-            <span>Réduction du capital (option 3)</span>
-            <span class="input-suffix">
-              <input id="principal-reduction" name="principalReduction" type="number" min="0" step="100" value="2000" required>
-              <span aria-hidden="true">$</span>
-            </span>
-            <span class="field-hint">La réduction appliquée est limitée au solde restant après la mise de fonds.</span>
-          </label>
-          <label class="field field-wide">
-            <span>Votre taux d’actualisation annuel</span>
-            <span class="input-suffix">
-              <input id="discount-rate" name="discountRate" type="number" min="0" step="0.1" value="4" required aria-describedby="discount-help">
-              <span aria-hidden="true">%</span>
-            </span>
-            <span id="discount-help" class="field-hint">Rendement que pourrait rapporter votre argent ailleurs. Il sert à comparer aujourd’hui des paiements futurs.</span>
-          </label>
-        </div>
-        <p id="form-error" class="form-error" role="alert" hidden></p>
-      </form>
-    </section>
-
-    <section class="results-section" aria-labelledby="results-title">
-      <div class="section-heading results-heading">
-        <div>
-          <p class="eyebrow">RÉSULTATS</p>
-          <h2 id="results-title">Quelle option coûte le moins&nbsp;?</h2>
-        </div>
-        <span id="vehicle-total" class="total-pill"></span>
-      </div>
-
-      <div id="recommendation" class="recommendation" role="status" aria-live="polite"></div>
-      <div id="option-results" class="option-grid"></div>
-
-      <section class="panel comparison-panel" aria-labelledby="comparison-title">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">COMPARAISON</p>
-            <h2 id="comparison-title">Valeur actualisée des paiements</h2>
-          </div>
-        </div>
-        <p class="panel-intro">Plus la valeur actualisée est basse, moins l’option coûte en dollars d’aujourd’hui. La mise de fonds est incluse au mois zéro.</p>
-        <div id="comparison-bars" class="comparison-bars"></div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Option</th>
-                <th scope="col">À payer aujourd’hui</th>
-                <th scope="col">Versement mensuel</th>
-                <th scope="col">Intérêts totaux</th>
-                <th scope="col">Total payé</th>
-                <th scope="col">Valeur actualisée</th>
-                <th scope="col">Admissibilité</th>
-              </tr>
-            </thead>
-            <tbody id="comparison-table"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <details class="panel schedule-panel">
-        <summary>Voir le détail de tous les paiements</summary>
-        <p class="panel-intro">Chaque ligne indique un paiement et sa valeur en dollars d’aujourd’hui, selon votre taux d’actualisation.</p>
-        <div id="schedules" class="schedules"></div>
-      </details>
-    </section>
-
-    <footer class="disclaimer">
-      <strong>À savoir</strong>
-      <p>Simulation indicative, sans assurance ni pénalité de remboursement. Le prêt à taux fixe est amorti mensuellement. Pour l’option 3, l’intérêt total saisi est réparti également sur la durée et la réduction diminue le capital emprunté. Confirmez les modalités exactes avec le vendeur ou le prêteur.</p>
-    </footer>
-  </main>
+<div class="main-content">
+<section class="panel inputs-panel" aria-labelledby="inputs-title">
+<div class="section-heading">
+<div>
+<p class="eyebrow">VOS PARAMÈTRES</p>
+<h2 id="inputs-title">Décrivez votre achat</h2>
 </div>
+<span class="currency-tag">Tous les montants en CAD</span>
+</div>
+
+<form id="calculator-form">
+<div class="input-grid">
+<label class="field">
+<span>Prix du véhicule</span>
+<span class="input-suffix">
+<input id="vehicle-price" name="vehiclePrice" type="number" min="1" step="100" value="35000" required>
+<span aria-hidden="true">$</span>
+</span>
+</label>
+<label class="field">
+<span>Taxes de vente</span>
+<span class="input-suffix">
+<input id="tax-rate" name="taxRate" type="number" min="0" max="100" step="0.01" value="5" required>
+<span aria-hidden="true">%</span>
+</span>
+</label>
+<label class="field">
+<span>Frais et autres coûts</span>
+<span class="input-suffix">
+<input id="fees" name="fees" type="number" min="0" step="50" value="1200" required>
+<span aria-hidden="true">$</span>
+</span>
+</label>
+<label class="field">
+<span>Mise de fonds disponible</span>
+<span class="input-suffix">
+<input id="cash-down" name="cashDown" type="number" min="0" step="1" value="5000" required aria-describedby="cash-down-help">
+<span aria-hidden="true">$</span>
+</span>
+</label>
+</div>
+<input id="cash-down-range" class="cash-range" type="range" min="0" max="37950" step="1" value="5000" aria-label="Ajuster la mise de fonds disponible">
+<div class="range-labels" aria-hidden="true"><span>0 $</span><span id="range-maximum">37 950 $</span></div>
+<p id="cash-down-help" class="field-hint">Pour l’option comptant, il faut disposer du coût total, taxes et frais inclus.</p>
+
+<div class="divider"></div>
+<div class="input-grid">
+<label class="field">
+<span>Taux annuel fixe du prêt</span>
+<span class="input-suffix">
+<input id="fixed-apr" name="fixedApr" type="number" min="0" step="0.01" value="7.49" required>
+<span aria-hidden="true">%</span>
+</span>
+</label>
+<label class="field">
+<span>Durée du prêt</span>
+<span class="input-suffix">
+<input id="term-years" name="termYears" type="number" min="1" max="40" step="1" value="5" required>
+<span aria-hidden="true">ans</span>
+</span>
+</label>
+<label class="field">
+<span>Intérêts totaux fixes (option 3)</span>
+<span class="input-suffix">
+<input id="fixed-interest" name="fixedInterestAmount" type="number" min="0" step="100" value="5500" required>
+<span aria-hidden="true">$</span>
+</span>
+</label>
+<label class="field">
+<span>Réduction du capital (option 3)</span>
+<span class="input-suffix">
+<input id="principal-reduction" name="principalReduction" type="number" min="0" step="100" value="2000" required>
+<span aria-hidden="true">$</span>
+</span>
+<span class="field-hint">La réduction appliquée est limitée au solde restant après la mise de fonds.</span>
+</label>
+<label class="field field-wide">
+<span>Votre taux d’actualisation annuel</span>
+<span class="input-suffix">
+<input id="discount-rate" name="discountRate" type="number" min="0" step="0.1" value="4" required aria-describedby="discount-help">
+<span aria-hidden="true">%</span>
+</span>
+<span id="discount-help" class="field-hint">Rendement que pourrait rapporter votre argent ailleurs. Il sert à comparer aujourd’hui des paiements futurs.</span>
+</label>
+</div>
+<p id="form-error" class="form-error" role="alert" hidden></p>
+</form>
+</section>
+
+<section class="results-section" aria-labelledby="results-title">
+<div class="section-heading results-heading">
+<div>
+<p class="eyebrow">RÉSULTATS</p>
+<h2 id="results-title">Quelle option coûte le moins&nbsp;?</h2>
+</div>
+<span id="vehicle-total" class="total-pill"></span>
+</div>
+
+<div id="recommendation" class="recommendation" role="status" aria-live="polite"></div>
+<div id="option-results" class="option-grid"></div>
+
+<section class="panel comparison-panel" aria-labelledby="comparison-title">
+<div class="section-heading">
+<div>
+<p class="eyebrow">COMPARAISON</p>
+<h2 id="comparison-title">Valeur actualisée des paiements</h2>
+</div>
+</div>
+<p class="panel-intro">Plus la valeur actualisée est basse, moins l’option coûte en dollars d’aujourd’hui. La mise de fonds est incluse au mois zéro.</p>
+<div id="comparison-bars" class="comparison-bars"></div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th scope="col">Option</th>
+<th scope="col">À payer aujourd’hui</th>
+<th scope="col">Versement mensuel</th>
+<th scope="col">Intérêts totaux</th>
+<th scope="col">Total payé</th>
+<th scope="col">Valeur actualisée</th>
+<th scope="col">Admissibilité</th>
+</tr>
+</thead>
+<tbody id="comparison-table"></tbody>
+</table>
+</div>
+</section>
+
+<details class="panel schedule-panel">
+<summary>Voir le détail de tous les paiements</summary>
+<p class="panel-intro">Chaque ligne indique un paiement et sa valeur en dollars d’aujourd’hui, selon votre taux d’actualisation.</p>
+<div id="schedules" class="schedules"></div>
+</details>
+</section>
+
+<footer class="disclaimer">
+<strong>À savoir</strong>
+<p>Simulation indicative, sans assurance ni pénalité de remboursement. Le prêt à taux fixe est amorti mensuellement. Pour l’option 3, l’intérêt total saisi est réparti également sur la durée et la réduction diminue le capital emprunté. Confirmez les modalités exactes avec le vendeur ou le prêteur.</p>
+</footer>
+</div>
+
+:::
 
 <script src="calculator.js"></script>
 <script src="app.js"></script>

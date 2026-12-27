@@ -1,0 +1,17 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "Comparateur auto"
+  navbar: false
+  page-footer:
+    center: "Outil de simulation — vérifiez les modalités auprès de votre prêteur."
+
+format:
+  html:
+    lang: fr-CA
+    theme: cosmo
+    css: styles.css
+    toc: false
+    smooth-scroll: true

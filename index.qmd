@@ -1,4 +1,4 @@
-<div class="app-shell">
+::: {.app-shell}
   <header class="hero">
     <p class="eyebrow">DÉCISION D’ACHAT · SIMULATEUR</p>
     <h1>Comment financer votre prochaine voiture&nbsp;?</h1>
@@ -11,7 +11,7 @@
         <div>
           <p class="eyebrow">VOS PARAMÈTRES</p>
           <h2 id="inputs-title">Décrivez votre achat</h2>
-        </div>
+        :::
         <span class="currency-tag">Tous les montants en CAD</span>
       </div>
 

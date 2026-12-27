@@ -14,9 +14,9 @@ Les calculs sont aussi testables avec `node --test`.
 ## Publication
 
 Le workflow GitHub Actions `.github/workflows/publish.yml` teste le calculateur,
-génère le site et le publie sur GitHub Pages à chaque push sur `main`. Si Pages
-n’est pas activé automatiquement lors du premier déploiement, sélectionnez
-**GitHub Actions** dans **Settings > Pages > Build and deployment**.
+génère le site et le publie sur GitHub Pages à chaque push sur `main`. Pour la
+première mise en ligne, sélectionnez **GitHub Actions** dans **Settings > Pages
+> Build and deployment**.
 
 L’adresse du site sera `https://xaroy.github.io/Budget/`.
 

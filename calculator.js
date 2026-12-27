@@ -32,9 +32,8 @@
       "cashDown",
       "fixedApr",
       "termYears",
-      "discountRate",
-      "fixedInterestAmount",
-      "principalReduction",
+      "investmentRate",
+      "investmentYears",
     ];
 
     for (const key of requiredNumbers) {
@@ -61,11 +60,11 @@
     if (!Number.isInteger(input.termYears) || input.termYears < 1 || input.termYears > 40) {
       throw new RangeError("La durée doit être un nombre entier d’années entre 1 et 40.");
     }
-    if (input.discountRate <= -100) {
-      throw new RangeError("Le taux d’actualisation doit être supérieur à -100 %.");
+    if (input.investmentRate <= -100) {
+      throw new RangeError("Le rendement du placement doit être supérieur à -100 %.");
     }
-    if (input.fixedInterestAmount < 0 || input.principalReduction < 0) {
-      throw new RangeError("Les intérêts et la réduction du capital ne peuvent pas être négatifs.");
+    if (!Number.isInteger(input.investmentYears) || input.investmentYears < 1 || input.investmentYears > 40) {
+      throw new RangeError("La durée du placement doit être un nombre entier d’années entre 1 et 40.");
     }
 
     return paymentIntervals[input.paymentFrequency];
@@ -75,11 +74,11 @@
     upfrontPayment,
     paymentAmount,
     paymentCount,
-    annualDiscountRate,
+    annualInvestmentRate,
     paymentsPerYear = 12,
   ) {
     const periodDiscountRate = Math.pow(
-      1 + annualDiscountRate / 100,
+      1 + annualInvestmentRate / 100,
       1 / paymentsPerYear,
     ) - 1;
     let presentValue = upfrontPayment;
@@ -95,11 +94,11 @@
     upfrontPayment,
     paymentAmount,
     paymentCount,
-    annualDiscountRate,
+    annualInvestmentRate,
     paymentsPerYear,
   ) {
     const periodDiscountRate = Math.pow(
-      1 + annualDiscountRate / 100,
+      1 + annualInvestmentRate / 100,
       1 / paymentsPerYear,
     ) - 1;
     const schedule = [
@@ -121,20 +120,60 @@
     return schedule;
   }
 
+  function createInvestmentProjection({
+    initialInvestment,
+    contributionAmount,
+    contributionPeriods,
+    investmentYears,
+    annualInvestmentRate,
+    paymentsPerYear,
+  }) {
+    const periodCount = investmentYears * paymentsPerYear;
+    const actualContributionPeriods = Math.min(contributionPeriods, periodCount);
+    const periodicReturn =
+      Math.pow(1 + annualInvestmentRate / 100, 1 / paymentsPerYear) - 1;
+    let balance = initialInvestment;
+    const schedule = [
+      {
+        period: 0,
+        contribution: initialInvestment,
+        balance,
+      },
+    ];
+
+    for (let period = 1; period <= periodCount; period += 1) {
+      balance *= 1 + periodicReturn;
+      const contribution = period <= actualContributionPeriods ? contributionAmount : 0;
+      balance += contribution;
+      schedule.push({ period, contribution, balance });
+    }
+
+    const totalContributions =
+      initialInvestment + contributionAmount * actualContributionPeriods;
+    return {
+      initialInvestment,
+      contributionAmount,
+      contributionPeriods: actualContributionPeriods,
+      totalContributions,
+      investmentGain: balance - totalContributions,
+      futureValue: balance,
+      schedule,
+    };
+  }
+
   function createOption({
     id,
     name,
     description,
     upfrontPayment,
     principal,
-    principalReductionApplied = 0,
     paymentAmount,
     paymentCount,
     paymentsPerYear,
     paymentIntervalLabel,
     paymentLabel,
     interest,
-    annualDiscountRate,
+    annualInvestmentRate,
     eligible = true,
   }) {
     const totalPayments = upfrontPayment + paymentAmount * paymentCount;
@@ -145,7 +184,6 @@
       description,
       upfrontPayment,
       principal,
-      principalReductionApplied,
       paymentAmount,
       paymentCount,
       paymentsPerYear,
@@ -157,14 +195,14 @@
         upfrontPayment,
         paymentAmount,
         paymentCount,
-        annualDiscountRate,
+        annualInvestmentRate,
         paymentsPerYear,
       ),
       schedule: createSchedule(
         upfrontPayment,
         paymentAmount,
         paymentCount,
-        annualDiscountRate,
+        annualInvestmentRate,
         paymentsPerYear,
       ),
       eligible,
@@ -190,19 +228,12 @@
             (1 - Math.pow(1 + periodicApr, -paymentCount));
     const fixedRateTotalInterest =
       fixedRatePayment * paymentCount - principalAfterDownPayment;
-    const principalReductionApplied = Math.min(
-      input.principalReduction,
-      principalAfterDownPayment,
-    );
-    const reducedPrincipal = principalAfterDownPayment - principalReductionApplied;
-    const fixedInterest = reducedPrincipal === 0 ? 0 : input.fixedInterestAmount;
-    const fixedInterestPayment = (reducedPrincipal + fixedInterest) / paymentCount;
     const sharedInterval = {
       paymentCount,
       paymentsPerYear: interval.paymentsPerYear,
       paymentIntervalLabel: interval.label,
       paymentLabel: interval.paymentLabel,
-      annualDiscountRate: input.discountRate,
+      annualInvestmentRate: input.investmentRate,
     };
 
     const options = [
@@ -228,18 +259,15 @@
         paymentAmount: fixedRatePayment,
         interest: Math.max(0, fixedRateTotalInterest),
       }),
-      createOption({
-        ...sharedInterval,
-        id: "fixed-interest",
-        name: "Intérêts fixes et capital réduit",
-        description: `Intérêts totaux répartis sur les versements ${interval.label}.`,
-        upfrontPayment: input.cashDown,
-        principal: reducedPrincipal,
-        principalReductionApplied,
-        paymentAmount: fixedInterestPayment,
-        interest: fixedInterest,
-      }),
     ];
+    const investmentProjection = createInvestmentProjection({
+      initialInvestment: input.cashDown,
+      contributionAmount: fixedRatePayment,
+      contributionPeriods: paymentCount,
+      investmentYears: input.investmentYears,
+      annualInvestmentRate: input.investmentRate,
+      paymentsPerYear: interval.paymentsPerYear,
+    });
     const eligibleOptions = options.filter((option) => option.eligible);
     const lowestPresentValue = Math.min(
       ...eligibleOptions.map((option) => option.presentValue),
@@ -252,6 +280,8 @@
       outTheDoor,
       cashDown: input.cashDown,
       termYears: input.termYears,
+      investmentYears: input.investmentYears,
+      investmentRate: input.investmentRate,
       paymentFrequency: input.paymentFrequency,
       paymentsPerYear: interval.paymentsPerYear,
       paymentCount,
@@ -260,6 +290,7 @@
       lowestPresentValue,
       recommendedOptions: winners,
       options,
+      investmentProjection,
     };
   }
 

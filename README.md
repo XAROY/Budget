@@ -1,7 +1,7 @@
 # Comparateur de financement automobile
 
 Petit site Quarto interactif pour comparer l’achat comptant, un prêt à taux fixe
-et un prêt avec un montant d’intérêts fixe et une réduction du capital financé.
+et le scénario où l’on n’achète pas le véhicule et où l’on investit à la place.
 
 ## Utilisation
 
@@ -26,13 +26,17 @@ L’adresse du site sera `https://xaroy.github.io/Budget/`.
 - La mise de fonds est payée immédiatement et réduit le capital emprunté.
 - Le prêt à taux fixe utilise un taux nominal annuel divisé par 12 pour les
   versements mensuels ou par 26 pour les versements aux deux semaines.
-- Pour l’autre prêt, l’intérêt total saisi en dollars est réparti également
-  entre les versements de l’intervalle choisi. La réduction saisie diminue le
-  capital à emprunter, jusqu’au solde restant; elle ne représente pas une mise
-  de fonds supplémentaire.
-- La valeur actualisée utilise le taux annuel personnel saisi, converti en taux
-  effectif selon l’intervalle choisi. Les versements sont actualisés à partir
-  du premier versement.
+- Le scénario « Ne pas acheter et investir » place la mise de fonds disponible
+  aujourd’hui, puis ajoute à chaque période l’équivalent du versement du prêt à
+  taux fixe. Les versements investis cessent à la fin du prêt ou de la période
+  de placement, selon la première échéance.
+- Le rendement annuel saisi est converti en rendement effectif par période. Il
+  sert à projeter le placement et à exprimer le coût des options d’achat en
+  dollars d’aujourd’hui.
+- Le résumé compare les deux méthodes d’achat par leur valeur actualisée et
+  affiche séparément la valeur future estimée du placement si vous n’achetez
+  pas. Cette projection ne tient compte ni de la valeur de revente, ni des
+  coûts d’utilisation, ni de l’utilité du véhicule.
 - L’option comptant n’est considérée comme abordable que si les liquidités
   disponibles couvrent le coût total immédiat.
 

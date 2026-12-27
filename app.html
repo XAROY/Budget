@@ -2,7 +2,7 @@
 <header class="hero">
 <p class="eyebrow">COMPARATEUR DE FINANCEMENT AUTO</p>
 <h1>Combien vous coûtera votre voiture&nbsp;?</h1>
-<p class="hero-copy">Entrez le montant de l’achat et vos modalités de paiement pour comparer le comptant et deux options de financement.</p>
+<p class="hero-copy">Comparez l’achat comptant, un prêt à taux fixe et l’épargne que vous pourriez accumuler en n’achetant pas.</p>
 </header>
 
 <div class="main-content">
@@ -67,6 +67,21 @@
 <span aria-hidden="true">$</span>
 </span>
 </label>
+<label class="field">
+<span>Rendement annuel prévu du placement</span>
+<span class="input-suffix">
+<input id="investment-rate" name="investmentRate" type="number" min="-99.99" step="0.1" value="4" required>
+<span aria-hidden="true">%</span>
+</span>
+<span class="field-hint">Sert à projeter l’investissement et à comparer les paiements en dollars d’aujourd’hui.</span>
+</label>
+<label class="field">
+<span>Durée du placement</span>
+<span class="input-suffix">
+<input id="investment-years" name="investmentYears" type="number" min="1" max="40" step="1" value="5" required>
+<span aria-hidden="true">ans</span>
+</span>
+</label>
 </div>
 
 <div class="down-payment-control">
@@ -75,35 +90,7 @@
 <p id="cash-down-help" class="field-hint">La mise de fonds réduit le montant emprunté. Le comptant est possible si elle couvre le coût total.</p>
 </div>
 
-<details class="advanced-panel">
-<summary>Paramètres avancés de la troisième option</summary>
-<p class="panel-intro">Cette option applique une réduction au capital emprunté, puis répartit les intérêts totaux sur la durée.</p>
-<div class="input-grid advanced-grid">
-<label class="field">
-<span>Intérêts totaux fixes</span>
-<span class="input-suffix">
-<input id="fixed-interest" name="fixedInterestAmount" type="number" min="0" step="100" value="5500" required>
-<span aria-hidden="true">$</span>
-</span>
-</label>
-<label class="field">
-<span>Réduction du capital</span>
-<span class="input-suffix">
-<input id="principal-reduction" name="principalReduction" type="number" min="0" step="100" value="2000" required>
-<span aria-hidden="true">$</span>
-</span>
-<span class="field-hint">La réduction appliquée ne dépasse pas le solde restant.</span>
-</label>
-<label class="field">
-<span>Taux d’actualisation annuel</span>
-<span class="input-suffix">
-<input id="discount-rate" name="discountRate" type="number" min="0" step="0.1" value="4" required aria-describedby="discount-help">
-<span aria-hidden="true">%</span>
-</span>
-<span id="discount-help" class="field-hint">Votre rendement alternatif estimé, pour comparer les coûts en dollars d’aujourd’hui.</span>
-</label>
-</div>
-</details>
+<p class="panel-intro investment-help">Sans achat, le scénario place la mise de fonds aujourd’hui puis ajoute l’équivalent des versements du prêt à taux fixe. Les versements cessent à la fin du prêt ou de la période de placement.</p>
 
 <p id="form-error" class="form-error" role="alert" hidden></p>
 </form>
@@ -118,17 +105,16 @@
 <span id="vehicle-total" class="total-pill"></span>
 </div>
 
-<div id="recommendation" class="recommendation" role="status" aria-live="polite"></div>
 <div id="option-results" class="option-grid"></div>
 
 <section class="panel comparison-panel" aria-labelledby="comparison-title">
 <div class="section-heading">
 <div>
 <p class="eyebrow">DÉCISION</p>
-<h2 id="comparison-title">Coût en dollars d’aujourd’hui</h2>
+<h2 id="comparison-title">Coût des options d’achat aujourd’hui</h2>
 </div>
 </div>
-<p class="panel-intro">La valeur actualisée inclut la mise de fonds immédiate et chaque versement futur.</p>
+<p class="panel-intro">La valeur actualisée inclut la mise de fonds immédiate et chaque versement futur. Le scénario sans achat est présenté séparément comme une valeur de placement projetée.</p>
 <div id="comparison-bars" class="comparison-bars"></div>
 <div class="table-wrap">
 <table>
@@ -149,17 +135,24 @@
 </section>
 
 <details class="panel schedule-panel">
-<summary>Voir le détail des versements</summary>
-<p class="panel-intro">Chaque versement futur est actualisé selon l’intervalle choisi.</p>
+<summary>Voir le détail des paiements et du placement</summary>
+<p class="panel-intro">Le solde du placement est estimé après chaque versement périodique.</p>
 <div id="schedules" class="schedules"></div>
 </details>
+
+<section class="recommendation summary-panel" aria-labelledby="summary-title" role="status" aria-live="polite">
+<span class="recommendation-mark" aria-hidden="true">✓</span>
+<div id="recommendation">
+<p id="summary-title" class="recommendation-label">Résumé final</p>
+</div>
+</section>
 </section>
 
 <footer class="disclaimer">
 <strong>Simulation indicative</strong>
-<p>Le taux du prêt est divisé par 12 pour les paiements mensuels et par 26 pour les paiements aux deux semaines. Les taxes sont appliquées au montant de l’achat; les frais sont ajoutés ensuite. Vérifiez les montants et modalités exacts auprès du vendeur ou du prêteur.</p>
+<p>Le taux du prêt est divisé par 12 ou 26 selon la fréquence de paiement. Le rendement du placement est converti en rendement périodique effectif. La projection suppose que l’équivalent des paiements est investi; elle n’inclut ni la valeur de revente ni l’utilité du véhicule.</p>
 </footer>
 </div>
 </div>
-<script src="calculator.js?v=20261227-2"></script>
-<script src="app.js?v=20261227-2"></script>
+<script src="calculator.js?v=20261227-3"></script>
+<script src="app.js?v=20261227-3"></script>

@@ -6,7 +6,6 @@
   --green: #176f55;
   --green-dark: #125a45;
   --mint: #e8f4ed;
-  --amber: #a66027;
   --blue: #527c9a;
 }
 
@@ -198,40 +197,8 @@ body {
   line-height: 1.55;
 }
 
-.advanced-panel {
-  margin-top: 24px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-}
-
-.advanced-panel > summary {
-  color: var(--green-dark);
-  cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-
-.advanced-panel[open] > summary {
-  margin-bottom: 14px;
-}
-
-.advanced-panel .panel-intro {
-  margin: 10px 0 16px;
-}
-
-.advanced-grid {
-  align-items: start;
-}
-
-.field-wide {
-  grid-column: 1 / -1;
-  max-width: calc(50% - 11px);
-}
-
-.divider {
-  height: 1px;
-  margin: 26px 0;
-  background: var(--line);
+.investment-help {
+  margin: 18px 0 0;
 }
 
 .form-error {
@@ -266,6 +233,10 @@ body {
   border: 1px solid #cfe4d7;
   border-radius: 12px;
   background: var(--mint);
+}
+
+.summary-panel {
+  margin: 24px 0 0;
 }
 
 .recommendation-mark {
@@ -353,9 +324,13 @@ body {
   background: var(--blue);
 }
 
-.dot-fixed-interest,
-.fill-fixed-interest {
-  background: var(--amber);
+.dot-investment {
+  background: var(--green);
+}
+
+.investment-card {
+  border-color: #cfe4d7;
+  background: #fbfefb;
 }
 
 .status-badge {
@@ -569,9 +544,6 @@ tbody th {
     min-height: 0;
   }
 
-  .field-wide {
-    max-width: 100%;
-  }
 }
 
 @media (max-width: 560px) {
@@ -587,10 +559,6 @@ tbody th {
 
   .input-grid {
     grid-template-columns: 1fr;
-  }
-
-  .field-wide {
-    grid-column: auto;
   }
 
   .section-heading {

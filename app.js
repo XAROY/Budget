@@ -7,9 +7,8 @@
     "cashDown",
     "fixedApr",
     "termYears",
-    "discountRate",
-    "fixedInterestAmount",
-    "principalReduction",
+    "investmentRate",
+    "investmentYears",
   ];
   const inputByName = Object.fromEntries(
     fields.map((name) => [name, form.elements.namedItem(name)]),
@@ -23,10 +22,12 @@
   const number = new Intl.NumberFormat("fr-CA", {
     maximumFractionDigits: 0,
   });
+  const percent = new Intl.NumberFormat("fr-CA", {
+    maximumFractionDigits: 2,
+  });
   const optionNames = {
     cash: "Achat comptant",
     "fixed-rate": "Prêt à taux fixe",
-    "fixed-interest": "Intérêts fixes et capital réduit",
   };
   const cashDownInput = document.getElementById("cash-down");
   const cashDownRange = document.getElementById("cash-down-range");
@@ -96,10 +97,6 @@
         ? '<span class="status-badge">Possible</span>'
         : '<span class="status-badge status-muted">Liquidités insuffisantes</span>';
       const paymentLabel = option.id === "cash" ? "Versements" : option.paymentLabel;
-      const reductionFact =
-        option.id === "fixed-interest"
-          ? `<div><dt>Réduction appliquée</dt><dd>${formatMoney(option.principalReductionApplied)}</dd></div>`
-          : "";
       article.innerHTML = `
         <div class="option-card-heading">
           <span class="option-dot dot-${option.id}" aria-hidden="true"></span>
@@ -114,11 +111,30 @@
           <div><dt>${paymentLabel}</dt><dd>${formatMoney(option.paymentAmount)}</dd></div>
           <div><dt>Capital emprunté</dt><dd>${formatMoney(option.principal)}</dd></div>
           <div><dt>Intérêts totaux</dt><dd>${formatMoney(option.interest)}</dd></div>
-          ${reductionFact}
           <div><dt>Total payé</dt><dd>${formatMoney(option.totalPayments)}</dd></div>
         </dl>`;
       container.append(article);
     }
+
+    const projection = scenario.investmentProjection;
+    const investmentCard = document.createElement("article");
+    investmentCard.className = "option-card investment-card";
+    investmentCard.innerHTML = `
+      <div class="option-card-heading">
+        <span class="option-dot dot-investment" aria-hidden="true"></span>
+        <h3>Ne pas acheter et investir</h3>
+        <span class="status-badge">Projection</span>
+      </div>
+      <p class="option-description">Investir la mise de fonds aujourd’hui, puis l’équivalent des versements du prêt à taux fixe.</p>
+      <p class="option-main-value">${formatMoney(projection.futureValue)}</p>
+      <p class="option-value-caption">solde estimé après ${number.format(scenario.investmentYears)} ans</p>
+      <dl class="option-facts">
+        <div><dt>Mise de fonds investie aujourd’hui</dt><dd>${formatMoney(projection.initialInvestment)}</dd></div>
+        <div><dt>Épargne par période</dt><dd>${formatMoney(projection.contributionAmount)}</dd></div>
+        <div><dt>Capital investi</dt><dd>${formatMoney(projection.totalContributions)}</dd></div>
+        <div><dt>Rendement estimé</dt><dd>${formatMoney(projection.investmentGain)}</dd></div>
+      </dl>`;
+    container.append(investmentCard);
   }
 
   function renderComparison(scenario) {
@@ -211,6 +227,37 @@
       details.append(wrapper);
       container.append(details);
     }
+
+    const projection = scenario.investmentProjection;
+    const investmentDetails = document.createElement("details");
+    investmentDetails.className = "schedule-option";
+    const investmentSummary = document.createElement("summary");
+    investmentSummary.textContent =
+      `Ne pas acheter — placement sur ${number.format(scenario.investmentYears)} ans`;
+    investmentDetails.append(investmentSummary);
+    const investmentTable = document.createElement("table");
+    investmentTable.innerHTML = `
+      <thead><tr><th scope="col">Période</th><th scope="col">Somme investie</th><th scope="col">Solde estimé</th></tr></thead>
+      <tbody></tbody>`;
+    const investmentBody = investmentTable.querySelector("tbody");
+    for (const entry of projection.schedule) {
+      const row = document.createElement("tr");
+      const due =
+        entry.period === 0
+          ? "Aujourd’hui"
+          : `${scenario.paymentIntervalLabel} · ${number.format(entry.period)}`;
+      for (const value of [due, formatMoney(entry.contribution), formatMoney(entry.balance)]) {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.append(cell);
+      }
+      investmentBody.append(row);
+    }
+    const investmentWrapper = document.createElement("div");
+    investmentWrapper.className = "table-wrap schedule-table-wrap";
+    investmentWrapper.append(investmentTable);
+    investmentDetails.append(investmentWrapper);
+    container.append(investmentDetails);
   }
 
   function update() {
@@ -227,10 +274,10 @@
         .map((option) => optionNames[option.id])
         .join(" et ");
       recommendation.innerHTML = `
-        <span class="recommendation-mark" aria-hidden="true">✓</span>
-        <div><p class="recommendation-label">Option la plus avantageuse</p>
-        <p class="recommendation-main">${names}</p>
-        <p class="recommendation-copy">Valeur actualisée : ${formatMoney(scenario.lowestPresentValue)} · Paiements ${scenario.paymentIntervalLabel}.</p></div>`;
+        <p class="recommendation-label">Résumé final</p>
+        <p class="recommendation-main">Meilleure valeur actualisée à l’achat : ${names} (${formatMoney(scenario.lowestPresentValue)}).</p>
+        <p class="recommendation-copy">Sans achat : en investissant ${formatMoney(scenario.investmentProjection.initialInvestment)} aujourd’hui et ${formatMoney(scenario.investmentProjection.contributionAmount)} ${scenario.paymentIntervalLabel} pendant ${number.format(scenario.investmentProjection.contributionPeriods / scenario.paymentsPerYear)} ans, vous pourriez accumuler ${formatMoney(scenario.investmentProjection.futureValue)} après ${number.format(scenario.investmentYears)} ans, au rendement estimé de ${percent.format(scenario.investmentRate)} %.</p>
+        <p class="recommendation-copy">La projection suppose que vous épargnez les versements évités; elle ne tient pas compte de la valeur de revente ni du besoin d’un véhicule.</p>`;
       renderOptions(scenario);
       renderComparison(scenario);
       renderSchedules(scenario);
